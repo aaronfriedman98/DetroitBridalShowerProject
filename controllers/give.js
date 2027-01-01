@@ -81,8 +81,16 @@ module.exports = {
 
       // spam protection (same approach as the add-couple form)
       if (website) return res.json({ status: true })
+      // measured on the visitor's own clock at both ends - comparing their
+      // clock with the server's silently discarded real pledges from anyone
+      // whose device clock ran fast
       const loadedAt = parseInt(formToken, 10)
-      if (!loadedAt || Date.now() - loadedAt < 3000) return res.json({ status: true })
+      const reported = parseInt(req.body.formElapsed, 10)
+      const elapsed = Number.isFinite(reported) ? reported : (loadedAt ? Date.now() - loadedAt : NaN)
+      if (!Number.isFinite(elapsed) || elapsed < 3000) return res.json({ status: true })
+      if (elapsed > 24 * 60 * 60 * 1000) {
+        return res.status(400).json({ status: false, message: 'This page had been open for a while, so the form timed out and nothing was sent. Please refresh the page and try again.' })
+      }
       if (pledgeRateLimited(req)) return res.status(429).json({ status: false, message: 'Too many submissions. Please try again later.' })
 
       if (!name || !String(name).trim()) return res.status(400).json({ status: false, message: 'Please enter your name.' })

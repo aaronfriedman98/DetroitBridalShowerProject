@@ -694,10 +694,26 @@ module.exports = {
         }
         // 2. timing token: set by the page at load; direct bot POSTs lack it,
         //    automated fills submit faster than any human can type
+        // How long the form was open, taken from the visitor's own clock at
+        // both ends. The old check compared their clock with the server's, so
+        // a device running even a little fast produced a negative age, looked
+        // like a bot, and had a real submission silently thrown away.
         const loadedAt = parseInt(req.body.formToken, 10)
-        if (!loadedAt || Date.now() - loadedAt < 5000 || Date.now() - loadedAt > 24*60*60*1000) {
-          console.log('spam blocked (timing):', req.body.email)
+        const reported = parseInt(req.body.formElapsed, 10)
+        const elapsed = Number.isFinite(reported) ? reported : (loadedAt ? Date.now() - loadedAt : NaN)
+        if (!Number.isFinite(elapsed) || elapsed < 5000) {
+          console.log('spam blocked (timing):', req.body.email, 'elapsed=' + elapsed)
           return res.json({ status: true, title: 'Thank You!', message: 'You have been sent an email for confirmation. Please open your email and confirm the submission.' })
+        }
+        // A page left open for a day is a person, not a bot. Say so plainly
+        // rather than answering with a thank-you for something never saved.
+        if (elapsed > 24*60*60*1000) {
+          console.log('stale form (open too long):', req.body.email)
+          return res.json({
+            status: false,
+            title: 'Please try once more',
+            message: 'This page had been open for a while, so the form timed out and nothing was saved. Please refresh the page and submit again.'
+          })
         }
         // 3. gibberish names (random consonant strings)
         if (looksLikeSpamName(req.body.chossonName) && looksLikeSpamName(req.body.kallahName)) {

@@ -506,7 +506,8 @@
       weddingDate: cfV('cf_weddingDate'), personalShopper: cfV('cf_personalShopper'),
       toaster: cfC('cf_toaster'), urn: cfC('cf_urn'), kitchenTowels: cfC('cf_kitchenTowels'),
       vacuum: cfC('cf_vacuum'), cholentPot: cfC('cf_cholentPot'),
-      website: cfV('website'), formToken: window.__formLoadedAt
+      website: cfV('website'), formToken: window.__formLoadedAt,
+      formElapsed: String(Date.now() - Number(window.__formLoadedAt || 0))
     }
     var btn = document.getElementById('cfSubmit')
     btn.disabled = true; btn.textContent = 'Submitting…'

@@ -129,7 +129,8 @@ async function submitPledge() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name, email: document.getElementById('pEmail').value, phone: document.getElementById('pPhone').value,
-        selections, website: document.getElementById('website').value, formToken: window.__loadedAt
+        selections, website: document.getElementById('website').value, formToken: window.__loadedAt,
+        formElapsed: String(Date.now() - Number(window.__loadedAt || 0))
       })
     });
     const data = await res.json();
