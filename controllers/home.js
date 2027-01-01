@@ -1139,6 +1139,13 @@ console.log("after uppercasing, before params")
         }
 
         // Heads-up to the office the moment a couple is submitted.
+        // There is deliberately no text message here. This used to SMS
+        // 2485147963@vtext.com, but SendGrid refuses carrier gateway
+        // addresses outright: tested twice on 1 Jan 2027 with the
+        // suppression list cleared first, and both were dropped as "Invalid
+        // address" before Verizon was ever contacted, each attempt putting
+        // the address straight back on the invalid list. Texting her needs a
+        // real SMS provider, not email.
         try {
           await sgMail.send({
             to: 'bridalshower@detroitbridalshower.org',
@@ -1166,26 +1173,6 @@ console.log("after uppercasing, before params")
           console.log('new-submission notification sent')
         } catch (e) {
           console.error('new-couple notification email failed:', e?.response?.body || e.message)
-        }
-
-        // Text the office phone through Verizon's email-to-SMS gateway, which
-        // turns this into an SMS. Plain text with tracking switched off - the
-        // gateway mangles HTML and rewritten links, and cuts the message off
-        // around 160 characters, so the names come first.
-        try {
-          await sgMail.send({
-            to: '2485147963@vtext.com',
-            from: 'bridalshower@detroitbridalshower.org',
-            subject: 'New couple',
-            text: (chossonName + ' & ' + kallahName + ' - submitted by ' + name).slice(0, 150),
-            trackingSettings: {
-              clickTracking: { enable: false, enableText: false },
-              openTracking: { enable: false }
-            }
-          })
-          console.log('new-couple text sent')
-        } catch (e) {
-          console.error('new-couple text failed:', e?.response?.body || e.message)
         }
 
         console.log('email sent')
